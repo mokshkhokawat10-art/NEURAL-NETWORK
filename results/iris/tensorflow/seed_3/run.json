@@ -1,0 +1,37 @@
+{
+  "dataset": "iris",
+  "implementation": "tensorflow",
+  "seed": 3,
+  "settings": {
+    "dataset": "iris",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "threads": 4,
+    "validation_size": 0.2,
+    "scaling": "standardize",
+    "hidden_layers": [
+      16
+    ],
+    "epochs": 150,
+    "batch_size": 32,
+    "learning_rate": 0.3,
+    "test_size": 0.2
+  },
+  "layer_sizes": [
+    4,
+    16,
+    3
+  ],
+  "parameter_count": 131,
+  "final": {
+    "train_loss": 0.05198788659440146,
+    "train_accuracy": 0.9777777777777777,
+    "validation_loss": 0.08722255378961563,
+    "validation_accuracy": 0.9666666666666667
+  }
+}

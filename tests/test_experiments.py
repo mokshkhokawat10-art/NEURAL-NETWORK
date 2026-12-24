@@ -10,7 +10,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from experiments.run_single import run, train_model
+from experiments.check_agreement import check_run, compare_histories, nudge
+from experiments.run_single import IMPLEMENTATIONS, run, train_model
 from experiments.select_settings import choose_settings, validation_curve
 from src.config import load_config
 from src.neural_network.model import NeuralNetwork
@@ -29,27 +30,33 @@ def without_test_data(monkeypatch):
     )
 
 
-def test_training_and_tuning_work_without_the_test_set(without_test_data):
+@pytest.mark.parametrize("implementation", IMPLEMENTATIONS)
+def test_training_works_without_the_test_set(without_test_data, implementation):
+    _, history = train_model(replace(load_config("iris"), epochs=3), implementation, seed=0)
+
+    assert len(history.validation_loss) == 3
+
+
+def test_tuning_works_without_the_test_set(without_test_data):
     config = replace(load_config("iris"), epochs=3)
 
     _, history = train_model(config, "numpy", seed=0)
-    curve = validation_curve(config, seed=0)
 
-    assert len(history.validation_loss) == 3
-    assert [row["validation_loss"] for row in curve] == history.validation_loss
+    assert [row["validation_loss"] for row in validation_curve(config, seed=0)] == history.validation_loss
 
 
-def test_run_records_every_epoch_and_the_settings_used(tmp_path):
+@pytest.mark.parametrize("implementation", IMPLEMENTATIONS)
+def test_run_records_every_epoch_and_the_settings_used(tmp_path, implementation):
     config = load_config("iris")
-    directory = run(config, "numpy", seed=1, results_dir=tmp_path)
+    directory = run(config, implementation, seed=1, results_dir=tmp_path)
     history = pd.read_csv(directory / "history.csv")
     record = json.loads((directory / "run.json").read_text(encoding="utf-8"))
 
-    assert directory == tmp_path / "iris" / "numpy" / "seed_1"
+    assert directory == tmp_path / "iris" / implementation / "seed_1"
     assert history.columns.tolist() == ["epoch", *METRICS]
     assert history["epoch"].tolist() == list(range(1, config.epochs + 1))
     assert record["settings"]["learning_rate"] == config.learning_rate
-    assert (record["dataset"], record["implementation"], record["seed"]) == ("iris", "numpy", 1)
+    assert (record["dataset"], record["implementation"], record["seed"]) == ("iris", implementation, 1)
     assert record["layer_sizes"] == [4, 16, 3]
     assert record["parameter_count"] == 131
     assert record["final"] == pytest.approx(history.iloc[-1][METRICS].to_dict())
@@ -110,6 +117,45 @@ def test_selection_rejects_settings_that_fail_for_any_seed(failure):
     ), window=1)
 
     assert table["learning_rate"].tolist() == [0.1]
+
+
+def test_history_comparison_reports_the_largest_difference_of_any_epoch():
+    reference = pd.DataFrame({"train_loss": [1.0, 0.5], "validation_loss": [2.0, 1.0],
+                              "train_accuracy": [0.5, 0.9], "validation_accuracy": [0.5, 0.8]})
+    other = pd.DataFrame({"train_loss": [1.0, 0.4], "validation_loss": [2.1, 1.0],
+                          "train_accuracy": [0.5, 0.9], "validation_accuracy": [0.6, 0.8]})
+
+    assert compare_histories(reference, other) == pytest.approx(
+        {"train_loss": 0.2, "validation_loss": 0.05, "accuracy": 0.1})
+
+
+def test_histories_of_different_length_cannot_be_compared():
+    history = pd.DataFrame({name: [1.0, 1.0] for name in METRICS})
+
+    with pytest.raises(ValueError, match="2 and 1 epochs"):
+        compare_histories(history, history.head(1))
+
+
+def test_nudge_changes_weights_by_rounding_error_only():
+    weights = np.random.default_rng(0).normal(size=(50, 40)).astype(np.float32)
+    ((nudged, biases),) = nudge([(weights, np.zeros(40, dtype=np.float32))])
+
+    assert nudged.dtype == np.float32
+    assert 0 < np.abs(nudged / weights - 1).max() < 3e-7
+    assert (biases == 0).all()
+
+
+@pytest.mark.parametrize("compared", ["tensorflow", "nudged_numpy"])
+def test_agreement_check_uses_the_recorded_runs(tmp_path, compared):
+    config = load_config("breast_cancer")
+    run(config, "numpy", seed=0, results_dir=tmp_path)
+    if compared != "nudged_numpy":
+        run(config, compared, seed=0, results_dir=tmp_path)
+    row = check_run("breast_cancer", 0, compared, tmp_path)
+
+    assert (row["dataset"], row["seed"]) == ("breast_cancer", 0)
+    assert 0 < row["gradients"] < 1e-4
+    assert 0 < row["final_parameters"] < 1e-2
 
 
 def test_train_command_runs_every_seed_and_draws_the_curves(tmp_path):

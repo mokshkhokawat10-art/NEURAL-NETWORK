@@ -54,7 +54,8 @@ deployment.
 │   ├── pytorch/          model.py, training.py
 │   ├── evaluation/       metrics.py, profiling.py
 │   └── visualization/    architecture.py, curves.py, comparison.py
-├── experiments/          run_single.py, select_settings.py, compare.py
+├── experiments/          run_single.py, select_settings.py, check_agreement.py,
+│                         compare.py
 ├── tests/
 ├── notebooks/            foundations, then one per implementation
 ├── results/<dataset>/<implementation>/
@@ -78,7 +79,7 @@ empty placeholders.
 | `pytorch` | A custom `nn.Module` with explicit training and validation loops |
 | `evaluation` | Accuracy, confusion matrix, timing, memory, parameter count |
 | `visualization` | Every figure, written to `results/` |
-| `experiments` | One isolated run, the choice of settings on validation data, or the full comparison |
+| `experiments` | One isolated run, the choice of settings on validation data, agreement with the NumPy network, or the full comparison |
 
 **Independence.** No implementation imports another. The runner in
 `experiments/` is the only place that knows about all four. It creates the data,
@@ -93,7 +94,9 @@ Each implementation provides the same operations:
 |---|---|---|
 | Create | Initial parameters, output type, learning rate | A model |
 | `fit` | Training data, validation data, batch order | Loss and accuracy per epoch |
+| `compute_gradients` | One batch | Loss, logits and the gradient of every parameter |
 | `predict_proba` | Features | Class probabilities as a NumPy array |
+| `get_parameters` | Nothing | Current weights and biases as NumPy arrays |
 | `save` / `load` | A path | Native format: `.npz`, TensorFlow checkpoint, `.keras`, `.pt` |
 
 Initial parameters are a list with one `(weights, biases)` pair per layer, with
@@ -191,8 +194,8 @@ with the NumPy network, and all four implementations use the same values. See
 | 1. Environment | All frameworks import and the actual devices are reported |
 | 2. Data | All three datasets load, with tests for leakage and repeatability |
 | 3. NumPy | Gradient checks pass, and it learns XOR and Iris |
-| 4. TensorFlow and Keras | Both match NumPy from the same starting weights; save and load work |
-| 5. PyTorch | The same checks as Phase 4 |
+| 4. Low-level TensorFlow | Matches NumPy from the same starting weights; save and load work |
+| 5. Keras and PyTorch | The same checks as Phase 4 |
 | 6. Training and evaluation | Every dataset and implementation has recorded results |
 | 7. Comparison | Tables and figures are generated from those results |
 | 8. Documentation | README and full write-up; every number traces to a results file |

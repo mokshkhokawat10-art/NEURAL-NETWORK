@@ -1,0 +1,37 @@
+{
+  "dataset": "breast_cancer",
+  "implementation": "tensorflow",
+  "seed": 3,
+  "settings": {
+    "dataset": "breast_cancer",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "threads": 4,
+    "validation_size": 0.2,
+    "scaling": "standardize",
+    "hidden_layers": [
+      16
+    ],
+    "epochs": 28,
+    "batch_size": 64,
+    "learning_rate": 0.3,
+    "test_size": 0.2
+  },
+  "layer_sizes": [
+    30,
+    16,
+    1
+  ],
+  "parameter_count": 513,
+  "final": {
+    "train_loss": 0.04645195683120283,
+    "train_accuracy": 0.9941348973607038,
+    "validation_loss": 0.06791025400161743,
+    "validation_accuracy": 0.9824561403508771
+  }
+}

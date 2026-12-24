@@ -47,18 +47,29 @@ class NeuralNetwork:
             self.layers += [Dense(weights, biases), ReLU()]
         self.layers.pop()  # no ReLU after the output layer
 
+    def compute_gradients(
+        self, features: np.ndarray, targets: np.ndarray
+    ) -> tuple[float, np.ndarray, list[np.ndarray]]:
+        """Return the loss, the logits and dL/dp for every parameter: [dW1, db1, dW2, ...]."""
+        logits = forward_pass(self.layers, features)
+        loss = self.loss.forward(logits, targets)
+        backward_pass(self.layers, self.loss.backward())
+        gradients = [
+            gradient for layer in self.layers[::2]
+            for gradient in (layer.weight_gradient, layer.bias_gradient)
+        ]
+        return loss, logits, gradients
+
     def fit(self, train: Split, validation: Split, batches: list[list[np.ndarray]]) -> History:
         """Train on batches[epoch][step], each an array of training rows."""
         history = History()
         for epoch_batches in batches:
             loss_sum = correct = 0
             for rows in epoch_batches:
-                targets = train.targets[rows]
-                logits = forward_pass(self.layers, train.features[rows])
-                loss_sum += self.loss.forward(logits, targets) * len(rows)
-                correct += _count_correct(logits, train.labels[rows])
-                backward_pass(self.layers, self.loss.backward())
+                loss, logits, _ = self.compute_gradients(train.features[rows], train.targets[rows])
                 self.optimizer.step(self.layers)
+                loss_sum += loss * len(rows)
+                correct += _count_correct(logits, train.labels[rows])
 
             sample_count = sum(len(rows) for rows in epoch_batches)
             validation_loss, validation_accuracy = self.evaluate(validation)
@@ -78,11 +89,15 @@ class NeuralNetwork:
         """Return one probability per class, or for sigmoid only that of class 1."""
         return self.output_activation.forward(forward_pass(self.layers, features))
 
+    def get_parameters(self) -> list[tuple[np.ndarray, np.ndarray]]:
+        """Return copies of the current (weights, biases) of every layer."""
+        return [(layer.weights.copy(), layer.biases.copy()) for layer in self.layers[::2]]
+
     def save(self, path: Path) -> None:
         arrays = {}
-        for number, layer in enumerate(self.layers[::2]):
-            arrays[f"weights_{number}"] = layer.weights
-            arrays[f"biases_{number}"] = layer.biases
+        for number, (weights, biases) in enumerate(self.get_parameters()):
+            arrays[f"weights_{number}"] = weights
+            arrays[f"biases_{number}"] = biases
         np.savez(path, output=self.output, learning_rate=self.optimizer.learning_rate, **arrays)
 
     @classmethod

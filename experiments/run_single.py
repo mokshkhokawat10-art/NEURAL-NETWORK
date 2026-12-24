@@ -9,39 +9,50 @@ configure_process() must limit the CPU threads before NumPy is first imported.
 import argparse
 import json
 from dataclasses import asdict
+from importlib import import_module
 from pathlib import Path
 
 from src.config import ExperimentConfig, load_config
 from src.runtime import configure_process
 
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
-IMPLEMENTATIONS = ("numpy",)
+
+# Module, class and model file of each implementation. Only the one in use is imported,
+# so that the frameworks cannot influence each other's speed or memory.
+IMPLEMENTATIONS = {
+    "numpy": ("src.neural_network.model", "NeuralNetwork", "model.npz"),
+    "tensorflow": ("src.tensorflow_keras.tensorflow_model", "TensorFlowNetwork", "model.ckpt"),
+}
 
 
-def train_model(config: ExperimentConfig, implementation: str, seed: int):
-    """Return a trained model and its History.
-
-    Every implementation gets the same data, initial parameters and batch order
-    for a given seed. Only training and validation data are passed on.
-    """
-    from src.neural_network.layers import initialize_parameters
-    from src.neural_network.model import NeuralNetwork
-    from src.preprocessing import pipeline
-
+def load_network_class(implementation: str) -> type:
+    """Import and return the network class of one implementation."""
     if implementation not in IMPLEMENTATIONS:
         raise ValueError(f"Unknown implementation {implementation!r}. "
                          f"Expected one of: {', '.join(IMPLEMENTATIONS)}")
+    module, class_name, _ = IMPLEMENTATIONS[implementation]
+    return getattr(import_module(module), class_name)
+
+
+def prepare_run(config: ExperimentConfig, seed: int):
+    """Return the data, initial parameters and batch order that every implementation shares."""
+    from src.neural_network.layers import initialize_parameters
+    from src.preprocessing import pipeline
 
     data = pipeline.prepare_dataset(config, seed)
     sample_count, input_count = data.train.features.shape
     output_count = data.train.targets.shape[1]
-
-    model = NeuralNetwork(
-        initialize_parameters([input_count, *config.hidden_layers, output_count], seed),
-        output="sigmoid" if output_count == 1 else "softmax",
-        learning_rate=config.learning_rate,
-    )
+    parameters = initialize_parameters([input_count, *config.hidden_layers, output_count], seed)
     batches = pipeline.make_batches(sample_count, config.batch_size, config.epochs, seed)
+    return data, parameters, batches
+
+
+def train_model(config: ExperimentConfig, implementation: str, seed: int):
+    """Return a trained model and its History. Only training and validation data are used."""
+    network_class = load_network_class(implementation)
+    data, parameters, batches = prepare_run(config, seed)
+    output = "sigmoid" if data.train.targets.shape[1] == 1 else "softmax"
+    model = network_class(parameters, output, config.learning_rate)
     return model, model.fit(data.train, data.validation, batches)
 
 
@@ -56,16 +67,16 @@ def run(config: ExperimentConfig, implementation: str, seed: int, results_dir: P
     epochs = pd.DataFrame(asdict(history))
     epochs.insert(0, "epoch", range(1, len(epochs) + 1))
     epochs.to_csv(directory / "history.csv", index=False)
-    model.save(directory / "model.npz")
+    model.save(directory / IMPLEMENTATIONS[implementation][2])
 
-    weights = [layer.weights for layer in model.layers[::2]]
+    parameters = model.get_parameters()
     record = {
         "dataset": config.dataset,
         "implementation": implementation,
         "seed": seed,
         "settings": asdict(config),
-        "layer_sizes": [weights[0].shape[0], *(array.shape[1] for array in weights)],
-        "parameter_count": sum(array.size + array.shape[1] for array in weights),
+        "layer_sizes": [parameters[0][0].shape[0], *(biases.size for _, biases in parameters)],
+        "parameter_count": sum(weights.size + biases.size for weights, biases in parameters),
         "final": {name: values[-1] for name, values in asdict(history).items()},
     }
     (directory / "run.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
