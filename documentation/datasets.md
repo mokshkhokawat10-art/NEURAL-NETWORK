@@ -77,7 +77,9 @@ this step currently changes nothing. It is tested on data with gaps added.
 Gradient descent uses one learning rate for all weights, and the gradient for a
 weight is proportional to its input:
 
-$$\frac{\partial L}{\partial W_{jk}} = \frac{1}{B}\sum_{i=1}^{B} x_{ij}\,\delta_{ik}$$
+```math
+\frac{\partial L}{\partial W_{jk}} = \frac{1}{B}\sum_{i=1}^{B} x_{ij}\,\delta_{ik}
+```
 
 Here $x_{ij}$ is input $j$ of sample $i$, and $\delta_{ik}$ is the error signal at
 unit $k$. In Breast Cancer, one feature never exceeds 0.03 while another reaches
@@ -86,7 +88,9 @@ unit $k$. In Breast Cancer, one feature never exceeds 0.03 while another reaches
 **Iris and Breast Cancer: standardization.** Each feature gets mean 0 and
 standard deviation 1:
 
-$$z = \frac{x-\mu}{\sigma}, \qquad \mu=\frac{1}{n}\sum_{i} x_i, \qquad \sigma=\sqrt{\frac{1}{n}\sum_{i}(x_i-\mu)^2}$$
+```math
+z = \frac{x-\mu}{\sigma}, \qquad \mu=\frac{1}{n}\sum_{i} x_i, \qquad \sigma=\sqrt{\frac{1}{n}\sum_{i}(x_i-\mu)^2}
+```
 
 A feature with the same value everywhere becomes 0.
 

@@ -204,12 +204,12 @@ def build_tables(runs: pd.DataFrame, loading: pd.DataFrame) -> dict[str, str]:
     }
 
 
-def build_readme_tables(runs: pd.DataFrame) -> dict[str, str]:
-    """Return the two short tables of the README."""
+def build_readme_tables(runs: pd.DataFrame, devices: pd.DataFrame) -> dict[str, str]:
+    """Return the short tables of the README."""
     summary = summarize(runs)
 
-    def cell(dataset, name, column, form, factor):
-        values = summary.loc[(dataset, name)]
+    def cell(dataset, name, column, form, factor, table=summary):
+        values = table.loc[(dataset, name)]
         return _spread(values[column, "mean"], values[column, "std"], form, factor)
 
     return {
@@ -222,6 +222,12 @@ def build_readme_tables(runs: pd.DataFrame) -> dict[str, str]:
                  cell("mnist", name, "inference_seconds", "{:.1f} ms", 1000),
                  cell("mnist", name, "memory_peak", *MEGABYTES), _code_lines(name)]
                 for name, title in IMPLEMENTATION_NAMES.items()]),
+        "gpu": _markdown(
+            ["Dataset", "One epoch, CPU", "One epoch, GPU", "Predicting the test set, CPU",
+             "Predicting the test set, GPU"], [
+                [title, *(cell(dataset, device, column, "{:.2f} ms", 1000, devices)
+                          for column in ("epoch_seconds", "inference_seconds") for device in ("cpu", "gpu"))]
+                for dataset, title in DATASETS.items()]),
     }
 
 
@@ -340,15 +346,16 @@ def _draw_figures(runs: pd.DataFrame, results_dir: Path) -> None:
 def all_tables(results_dir: Path) -> dict[Path, dict[str, str]]:
     """Return every generated table, grouped by the page it belongs to."""
     runs, gpu_runs = load_runs(results_dir), load_gpu_runs(results_dir)
+    devices = pair_devices(runs, gpu_runs)
     machine = _read(Path(results_dir) / "comparison" / "machine.json")
     gpu_machine = _read(Path(results_dir) / "gpu" / "machine.json")
     return {
         PAGE: {
             **build_tables(runs, load_data_loading(results_dir)),
             "machine": machine_table(machine),
-            **gpu_tables(gpu_runs, pair_devices(runs, gpu_runs), gpu_machine),
+            **gpu_tables(gpu_runs, devices, gpu_machine),
         },
-        README: build_readme_tables(runs),
+        README: build_readme_tables(runs, devices),
     }
 
 

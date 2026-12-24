@@ -1,6 +1,7 @@
 # Architecture and technical design
 
-Status: approved 24 December 2026 (Phase 0).
+Approved on 24 December 2026, before any code was written, and kept up to date since. All
+phases in the [roadmap](#10-roadmap) are complete.
 
 ## 1. Purpose
 
@@ -53,13 +54,15 @@ deployment.
 │   ├── tensorflow_keras/ tensorflow_model.py, keras_model.py
 │   ├── pytorch/          model.py, training.py
 │   ├── evaluation/       metrics.py, profiling.py
-│   └── visualization/    architecture.py, curves.py, comparison.py
+│   └── visualization/    architecture.py, curves.py, comparison.py, predictions.py
 ├── experiments/          run_single.py, select_settings.py, check_agreement.py,
-│                         evaluate.py, benchmark.py, data_loading.py, compare.py
+│                         evaluate.py, benchmark.py, data_loading.py, compare.py,
+│                         figures.py
 ├── tests/
-├── notebooks/            foundations, then one per implementation
+├── notebooks/            README.md (index), foundations, then one per implementation
 ├── results/
 │   ├── <dataset>/<implementation>/   training, test and benchmark records
+│   ├── architecture/                 network diagrams
 │   ├── agreement/, comparison/       CPU comparison
 │   └── gpu/                          PyTorch GPU benchmark, kept separate
 ├── documentation/
@@ -67,8 +70,7 @@ deployment.
 └── README.md
 ```
 
-Files are added in the phase that implements them. The repository never contains
-empty placeholders.
+The repository contains no empty placeholders.
 
 ## 4. Module responsibilities
 
@@ -82,7 +84,7 @@ empty placeholders.
 | `pytorch` | A custom `nn.Module` with explicit training and validation loops |
 | `evaluation` | Accuracy, precision, recall, F1, confusion matrix, timing, memory, machine description |
 | `visualization` | Every figure, written to `results/` |
-| `experiments` | One isolated training, test evaluation or benchmark; the choice of settings on validation data; agreement with the NumPy network; the full comparison |
+| `experiments` | One isolated training, test evaluation or benchmark; the choice of settings on validation data; agreement with the NumPy network; the full comparison; diagrams and example predictions |
 
 **Independence.** No implementation imports another. The runner in
 `experiments/` is the only place that knows about all four. It creates the data,
@@ -117,22 +119,28 @@ shapes `(inputs, units)` and `(units,)`.
 | Hidden activation | $\mathrm{ReLU}(z)=\max(0,z)$, with derivative $0$ at $z=0$ |
 | Output activation | Softmax for several classes, sigmoid for two |
 | Loss | Cross-entropy averaged over the batch, computed from logits (below) |
-| Optimizer | Plain mini-batch gradient descent, $\theta \leftarrow \theta - \eta\,\nabla_\theta L$. No momentum, weight decay or schedule |
+| Optimizer | Plain mini-batch gradient descent, $\theta \leftarrow \theta - \eta \nabla_\theta L$. No momentum, weight decay or schedule |
 | Precision | 32-bit floats. Numerical gradient checks use 64-bit |
 | Reported training loss | Mean over the epoch's batches, weighted by batch size, as Keras reports it |
 | Reported validation loss | One full pass at the end of each epoch |
 
 **Losses.** For logits $z$, one-hot targets $y$, and batch size $B$:
 
-$$L_{\text{softmax}} = -\frac{1}{B}\sum_{i=1}^{B}\sum_{k} y_{ik}\left(z_{ik} - \log\sum_j e^{z_{ij}}\right)$$
+```math
+L_{\text{softmax}} = -\frac{1}{B}\sum_{i=1}^{B}\sum_{k} y_{ik}\left(z_{ik} - \log\sum_j e^{z_{ij}}\right)
+```
 
-$$L_{\text{sigmoid}} = \frac{1}{B}\sum_{i=1}^{B}\Big(\max(z_i,0) - z_i y_i + \log\!\big(1+e^{-|z_i|}\big)\Big)$$
+```math
+L_{\text{sigmoid}} = \frac{1}{B}\sum_{i=1}^{B}\Big(\max(z_i,0) - z_i y_i + \log\!\big(1+e^{-|z_i|}\big)\Big)
+```
 
 Working from logits avoids $\log 0$ when a prediction saturates. In both cases
 the gradient at the output reduces to the same expression, where $p$ is the
 predicted probability:
 
-$$\frac{\partial L}{\partial z} = \frac{1}{B}\,(p - y)$$
+```math
+\frac{\partial L}{\partial z} = \frac{1}{B}\,(p - y)
+```
 
 The NumPy module also implements softmax, sigmoid and both cross-entropies as
 separate steps, so the chain rule behind this shortcut can be seen and tested.

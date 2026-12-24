@@ -12,7 +12,7 @@ import pytest
 
 from experiments import benchmark, compare
 from experiments.compare import count_code_lines, load_gpu_runs, load_runs, summarize, update_tables
-from experiments.data_loading import measure_loading
+from experiments.data_loading import MINIMUM_SECONDS, measure_loading
 from experiments.run_single import IMPLEMENTATIONS, run
 from src.config import load_config
 from src.evaluation.profiling import PeakMemory, current_memory, describe_machine, repeat_timing
@@ -166,7 +166,9 @@ def test_compare_builds_everything_and_keeps_the_gpu_apart(monkeypatch, tmp_path
 
     assert "99.000 ± 0.000 s" in pages["PAGE"].read_text(encoding="utf-8")
     assert "2.0 times slower" in pages["PAGE"].read_text(encoding="utf-8")  # 0.1 s against 0.2 s per epoch
-    assert "99.0" not in pages["README"].read_text(encoding="utf-8")
+    readme = pages["README"].read_text(encoding="utf-8")
+    assert "99.0" not in readme
+    assert readme.count("| 100.00 ± 0.00 ms | 200.00 ± 0.00 ms |") == 3  # an epoch on the CPU and the GPU
     assert figures == {"gpu/cpu_vs_gpu.png", *(f"comparison/{name}.png" for name in (
         "test_accuracy", "training_time", "inference_time", "memory", "dashboard",
         "confusion_iris", "confusion_breast_cancer", "confusion_mnist"))}
@@ -185,8 +187,8 @@ def test_data_loading_is_measured_for_the_whole_dataset(tmp_path):
     record = json.loads(measure_loading("breast_cancer", 0, tmp_path).read_text(encoding="utf-8"))
 
     assert record["samples"] == 569
-    assert record["repeats"] > 1
-    assert 0 < record["seconds"] <= record["first_seconds"]
+    assert record["repeats"] > 1 and record["first_seconds"] > 0
+    assert 0 < record["seconds"] < MINIMUM_SECONDS  # one repetition, not all of them together
 
 
 def test_a_mean_and_its_deviation_are_shown_with_the_same_precision():
