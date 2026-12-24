@@ -7,6 +7,9 @@ __pycache__/
 # Downloaded datasets (re-created by the loaders)
 data/
 
+# Trained models (re-created by main.py train)
+results/**/model.*
+
 # Editor and OS files
 .vscode/
 .idea/

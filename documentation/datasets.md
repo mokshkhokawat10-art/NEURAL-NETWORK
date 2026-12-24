@@ -12,8 +12,8 @@ data = prepare_dataset(config, seed=0)
 batches = make_batches(len(data.train.features), config.batch_size, config.epochs, seed=0)
 
 rows = batches[0][0]                # first batch of the first epoch
-features = data.train.features[rows]  # (16, 4)
-targets = data.train.targets[rows]    # (16, 3)
+features = data.train.features[rows]  # (32, 4)
+targets = data.train.targets[rows]    # (32, 3)
 ```
 
 ## The datasets
@@ -60,8 +60,11 @@ copy. The address and SHA-256 checksum are the ones in the Keras source code.
   settings, and **test** data is used once at the end.
 - Splits are **stratified**: each keeps the class proportions of the whole. In
   Iris, every validation and test set has exactly 10 flowers per species.
-- The seed decides the split, so each seed gives a different one. The MNIST test
-  set never changes, which keeps results comparable with published ones.
+- **The test set is the same for every seed.** The seed only divides the remaining
+  samples into training and validation. If each seed drew its own test set, one
+  seed's validation data would contain another seed's test data, and settings chosen
+  on validation data would have been tuned on test data. For MNIST, the official
+  test set also keeps results comparable with published ones.
 
 ### 2. Fill missing values (Iris and Breast Cancer)
 
@@ -113,9 +116,9 @@ seed. The last batch of an epoch is smaller when the samples do not divide evenl
 
 | Dataset | Batch size | Batches per epoch | Last batch | Weight updates in a full run |
 |---|---|---|---|---|
-| Iris | 16 | 6 | 10 | 600 |
-| Breast Cancer | 32 | 11 | 21 | 1,100 |
-| MNIST | 128 | 391 | 80 | 3,910 |
+| Iris | 32 | 3 | 26 | 450 |
+| Breast Cancer | 64 | 6 | 21 | 168 |
+| MNIST | 128 | 391 | 80 | 8,993 |
 
 The order is created here, not by each framework, because the same seed produces
 a different shuffle in each library.
@@ -134,20 +137,12 @@ Keras and PyTorch each prepare the data in a separate process and load every
 batch of two epochs into their own tensors. The contents are then hashed. The
 hashes match exactly for all three datasets and two seeds.
 
-## Known limitation
+## The duplicated Iris flower
 
 Iris contains one duplicated flower, in rows 101 and 142 (counting from 0). The
-published 150 rows are kept, so the two copies can fall into different splits:
+published 150 rows are kept. If one copy were in the training data and the other in
+the test data, the network would be tested on a flower it had already seen.
 
-| Seed | Row 101 | Row 142 |
-|---|---|---|
-| 0 | Training | **Test** |
-| 1 | Validation | Validation |
-| 2 | Training | Training |
-| 3 | Test | Test |
-| 4 | Validation | Training |
-
-With seed 0, one of the 30 test flowers has therefore been seen in training,
-which could raise test accuracy by at most 3.3 points for that seed. It affects
-all four implementations equally, so the comparison between them stays fair.
-Breast Cancer and MNIST have no duplicated samples.
+The fixed split (`TEST_SPLIT_SEED = 1` in `pipeline.py`) keeps both copies out of the
+test set, and a test checks this. For all five seeds, both copies also end up in the
+same part of the remaining data. Breast Cancer and MNIST have no duplicated samples.

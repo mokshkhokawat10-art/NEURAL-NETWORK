@@ -1,0 +1,37 @@
+{
+  "dataset": "iris",
+  "implementation": "numpy",
+  "seed": 0,
+  "settings": {
+    "dataset": "iris",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "threads": 4,
+    "validation_size": 0.2,
+    "scaling": "standardize",
+    "hidden_layers": [
+      16
+    ],
+    "epochs": 150,
+    "batch_size": 32,
+    "learning_rate": 0.3,
+    "test_size": 0.2
+  },
+  "layer_sizes": [
+    4,
+    16,
+    3
+  ],
+  "parameter_count": 131,
+  "final": {
+    "train_loss": 0.04490901987171835,
+    "train_accuracy": 0.9888888888888889,
+    "validation_loss": 0.07836087793111801,
+    "validation_accuracy": 0.9333333333333333
+  }
+}

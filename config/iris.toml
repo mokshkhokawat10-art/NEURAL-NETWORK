@@ -12,7 +12,7 @@ scaling = "standardize"
 
 hidden_layers = [16]
 
-# Starting values, to be checked against validation data in Phase 3.
-epochs = 100
-batch_size = 16
-learning_rate = 0.05
+# Chosen on validation data: see results/iris/settings_selection.csv.
+epochs = 150
+batch_size = 32
+learning_rate = 0.3

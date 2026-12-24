@@ -17,7 +17,8 @@ The project has to explain the mathematics as well as run it, and any
 difference it reports between implementations must come from the
 implementation, not from a different experimental setup.
 
-**Out of scope:** convolutional networks, hyperparameter search, deployment.
+**Out of scope:** convolutional networks, hyperparameter search beyond a small grid,
+deployment.
 
 ## 2. Alternatives considered
 
@@ -53,7 +54,7 @@ implementation, not from a different experimental setup.
 │   ├── pytorch/          model.py, training.py
 │   ├── evaluation/       metrics.py, profiling.py
 │   └── visualization/    architecture.py, curves.py, comparison.py
-├── experiments/          run_single.py, compare.py
+├── experiments/          run_single.py, select_settings.py, compare.py
 ├── tests/
 ├── notebooks/            foundations, then one per implementation
 ├── results/<dataset>/<implementation>/
@@ -77,7 +78,7 @@ empty placeholders.
 | `pytorch` | A custom `nn.Module` with explicit training and validation loops |
 | `evaluation` | Accuracy, confusion matrix, timing, memory, parameter count |
 | `visualization` | Every figure, written to `results/` |
-| `experiments` | One isolated run, or the full comparison |
+| `experiments` | One isolated run, the choice of settings on validation data, or the full comparison |
 
 **Independence.** No implementation imports another. The runner in
 `experiments/` is the only place that knows about all four. It creates the data,
@@ -102,7 +103,7 @@ shapes `(inputs, units)` and `(units,)`.
 
 | Item | Definition used by all four |
 |---|---|
-| Data split | One stratified split per seed, produced once by `preprocessing` |
+| Data split | One fixed test set per dataset. The seed divides the rest into training and validation. All splits are stratified |
 | Hidden weights | He normal, $W \sim \mathcal{N}(0,\ 2/n_{in})$, suited to ReLU |
 | Output weights | Glorot normal, $W \sim \mathcal{N}(0,\ 2/(n_{in}+n_{out}))$ |
 | Biases | Zero |
@@ -168,15 +169,19 @@ added.
 6. **Repeated seeds:** 5 for Iris and Breast Cancer, 3 for MNIST, reported as mean
    and standard deviation. The Iris test set has 30 flowers, so a single mistake
    moves accuracy by 3.3 points.
-7. **The test set is used once**, after settings are chosen on validation data.
+7. **The test set is used once**, after settings are chosen on validation data. It
+   is the same for every seed. If it changed with the seed, one seed's validation
+   data would contain another seed's test data, and shared settings would have been
+   tuned on it.
 8. **Every reported number comes from a file in `results/`.**
 
 ## 9. Configuration
 
 Each dataset has one TOML file in `config/`. Python reads TOML natively, so this
 adds no dependency. Input and output sizes come from the data and are not
-repeated there. Training settings are starting values until Phase 3 checks them
-against validation data.
+repeated there. Learning rate, batch size and epochs were chosen on validation data
+with the NumPy network, and all four implementations use the same values. See
+[numpy_network.md](numpy_network.md).
 
 ## 10. Roadmap
 

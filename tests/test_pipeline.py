@@ -72,9 +72,18 @@ def test_split_depends_only_on_the_seed(prepared, dataset):
     assert not np.array_equal(other_seed.train.indices, again.train.indices)
 
 
-def test_mnist_always_uses_its_official_test_set(prepared):
-    for data in prepared["mnist"].values():
-        assert np.array_equal(data.test.indices, np.arange(60_000, 70_000))
+@pytest.mark.parametrize("dataset", DATASETS)
+def test_every_seed_has_the_same_test_set(prepared, dataset):
+    """Otherwise tuning on one seed's validation data would use another seed's test data."""
+    assert np.array_equal(prepared[dataset][0].test.indices, prepared[dataset][1].test.indices)
+
+
+def test_mnist_uses_its_official_test_set(prepared):
+    assert np.array_equal(prepared["mnist"][0].test.indices, np.arange(60_000, 70_000))
+
+
+def test_duplicated_iris_flower_is_not_in_the_test_set(prepared):
+    assert not np.isin([101, 142], prepared["iris"][0].test.indices).any()
 
 
 def test_split_larger_than_the_dataset_is_an_error():

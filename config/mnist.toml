@@ -12,7 +12,7 @@ scaling = "divide_by_255"
 
 hidden_layers = [128, 64]
 
-# Starting values, to be checked against validation data in Phase 3.
-epochs = 10
+# Chosen on validation data: see results/mnist/settings_selection.csv.
+epochs = 23
 batch_size = 128
 learning_rate = 0.1

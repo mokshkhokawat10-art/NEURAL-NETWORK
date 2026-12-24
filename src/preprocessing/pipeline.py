@@ -11,6 +11,11 @@ from sklearn.preprocessing import StandardScaler
 from src.config import ExperimentConfig
 from src.preprocessing.loaders import RawDataset, load_raw_dataset
 
+# Every seed shares one test set. If it changed with the seed, settings chosen on one
+# seed's validation data would have been tuned on another seed's test data. The value
+# 1 also keeps both copies of the duplicated Iris flower out of the test set.
+TEST_SPLIT_SEED = 1
+
 
 @dataclass(frozen=True)
 class Split:
@@ -101,8 +106,9 @@ def make_batches(
 def _split_indices(raw: RawDataset, config: ExperimentConfig, seed: int) -> list[np.ndarray]:
     """Return the rows of the training, validation and test sets, in that order.
 
-    Splits are stratified: each keeps the class proportions of the data it is
-    drawn from.
+    The test set is always the same; the seed divides the remaining samples into
+    training and validation. Splits are stratified: each keeps the class proportions
+    of the data it is drawn from.
     """
     has_official_test = raw.test_start is not None
     if has_official_test == (config.test_size is not None):
@@ -122,7 +128,7 @@ def _split_indices(raw: RawDataset, config: ExperimentConfig, seed: int) -> list
         rest, test = rows[:raw.test_start], rows[raw.test_start:]
     else:
         rest, test = train_test_split(
-            rows, test_size=test_count, stratify=raw.labels, random_state=seed
+            rows, test_size=test_count, stratify=raw.labels, random_state=TEST_SPLIT_SEED
         )
     train, validation = train_test_split(
         rest, test_size=validation_count, stratify=raw.labels[rest], random_state=seed

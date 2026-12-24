@@ -79,12 +79,12 @@ Each dataset has one file in `config/`, read by `src/config.py`:
 | `test_size` | 0.2 | 0.2 | not set: official test set |
 | `scaling` | standardize | standardize | divide by 255 |
 | `hidden_layers` | 16 | 16 | 128, 64 |
-| `epochs` | 100 | 100 | 10 |
-| `batch_size` | 16 | 32 | 128 |
-| `learning_rate` | 0.05 | 0.05 | 0.1 |
+| `epochs` | 150 | 28 | 23 |
+| `batch_size` | 32 | 64 | 128 |
+| `learning_rate` | 0.3 | 0.3 | 0.1 |
 
-Epochs, batch size and learning rate are starting values. Phase 3 checks them
-against validation data.
+Epochs, batch size and learning rate were chosen on validation data. See
+[numpy_network.md](numpy_network.md).
 
 A missing, misspelled or invalid setting stops the program with a message naming
 the file and the setting, for example:
