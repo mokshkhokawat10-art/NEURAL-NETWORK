@@ -2,8 +2,8 @@
 
 `src/tensorflow_keras/keras_model.py` builds the same network with Keras. Keras runs on
 TensorFlow here, but the code shares nothing with
-[the low-level TensorFlow network](tensorflow_network.md). **The test set has not been
-used.**
+[the low-level TensorFlow network](tensorflow_network.md). Test scores and
+speed are in [comparison.md](comparison.md).
 
 ```powershell
 python main.py train --dataset iris --implementation keras

@@ -1,0 +1,9 @@
+{
+  "dataset": "iris",
+  "seed": 0,
+  "first_seconds": 0.2893573999990622,
+  "seconds": 0.005168700000467652,
+  "repeats": 178,
+  "samples": 150,
+  "memory_mb": 0.0054
+}

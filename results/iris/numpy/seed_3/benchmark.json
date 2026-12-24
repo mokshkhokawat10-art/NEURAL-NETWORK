@@ -1,0 +1,22 @@
+{
+  "device": "CPU",
+  "threads": 4,
+  "import_seconds": 0.08684009999888076,
+  "training": {
+    "total_seconds": 0.03552459999991697,
+    "startup_seconds": -1.0375855672220546e-06,
+    "epoch_seconds": 0.00023683758390322796,
+    "repeats": 81
+  },
+  "inference": {
+    "samples": 30,
+    "seconds": 2.2300000637187622e-05,
+    "repeats": 37389
+  },
+  "memory_mb": {
+    "after_import": 38.076416,
+    "before_training": 157.904896,
+    "peak_training": 158.199808
+  },
+  "difference_from_recorded_run": 0.0
+}

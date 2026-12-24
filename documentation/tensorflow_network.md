@@ -2,8 +2,8 @@
 
 `src/tensorflow_keras/tensorflow_model.py` builds the same network as
 [the NumPy version](numpy_network.md) from TensorFlow operations. It has its own
-variables and its own training loop, and uses nothing from Keras. **The test set has
-not been used.**
+variables and its own training loop, and uses nothing from Keras. Test scores and speed
+are in [comparison.md](comparison.md).
 
 ```powershell
 python main.py train --dataset iris --implementation tensorflow
@@ -80,7 +80,7 @@ operations from the real training graph.
 | **Insight** | Every step is visible | The steps are hidden unless you inspect the graph |
 
 The extra multiplication makes the NumPy network do slightly more work per update.
-Speed comparisons in later phases have to mention it.
+The [speed comparison](comparison.md#training-time) takes this into account.
 
 ### Graphs
 

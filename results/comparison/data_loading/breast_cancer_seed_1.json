@@ -1,0 +1,9 @@
+{
+  "dataset": "breast_cancer",
+  "seed": 1,
+  "first_seconds": 0.32273239999994985,
+  "seconds": 0.011290350000308536,
+  "repeats": 82,
+  "samples": 569,
+  "memory_mb": 0.075108
+}

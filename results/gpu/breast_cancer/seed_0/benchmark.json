@@ -1,0 +1,27 @@
+{
+  "device": "NVIDIA GeForce RTX 2050",
+  "threads": 4,
+  "import_seconds": 2.132988600000317,
+  "training": {
+    "total_seconds": 0.32430920000115293,
+    "startup_seconds": 0.00012105185211380709,
+    "epoch_seconds": 0.011578148148179968,
+    "repeats": 9
+  },
+  "inference": {
+    "samples": 114,
+    "seconds": 0.00022030000036465935,
+    "repeats": 3315
+  },
+  "memory_mb": {
+    "after_import": 462.88896,
+    "before_training": 572.248064,
+    "peak_training": 1224.462336
+  },
+  "difference_from_recorded_run": 2.3685277610401815e-07,
+  "cuda": "13.2",
+  "gpu_memory_mb": {
+    "peak_tensors": 8.604672,
+    "peak_reserved": 23.068672
+  }
+}

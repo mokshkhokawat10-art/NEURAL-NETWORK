@@ -28,22 +28,28 @@ OUTPUTS = {
 
 
 class PyTorchNetwork:
-    """A DenseNetwork together with its loss and optimizer."""
+    """A DenseNetwork together with its loss and optimizer.
+
+    device is "cpu", or "cuda" for the separate GPU benchmark.
+    """
 
     def __init__(
         self,
         initial_parameters: list[tuple[np.ndarray, np.ndarray]],
         output: str,
         learning_rate: float,
+        device: str = "cpu",
     ):
         if output not in OUTPUTS:
             raise ValueError(f"Unknown output {output!r}. Expected one of: {', '.join(OUTPUTS)}")
         self.output = output
         self.output_activation, self.loss_function = OUTPUTS[output]
         self.learning_rate = learning_rate
+        self.device = device
 
         self.model = DenseNetwork(
-            [initial_parameters[0][0].shape[0], *(biases.size for _, biases in initial_parameters)])
+            [initial_parameters[0][0].shape[0], *(biases.size for _, biases in initial_parameters)]
+        ).to(device)
         with torch.no_grad():
             for layer, (weights, biases) in zip(self.model.layers, initial_parameters):
                 # PyTorch stores weights as (units, inputs), so they are transposed.
@@ -54,12 +60,12 @@ class PyTorchNetwork:
     def fit(self, train: Split, validation: Split, batches: list[list[np.ndarray]]) -> History:
         """Train on batches[epoch][step], each an array of training rows."""
         history = History()
-        features, targets, labels = _to_tensors(train)
+        features, targets, labels = self._to_tensors(train)
         for epoch_batches in batches:
             self.model.train()
             loss_sum = correct = 0
             for rows in epoch_batches:
-                rows = torch.from_numpy(rows)
+                rows = torch.from_numpy(rows).to(self.device)
                 loss, logits = self._backpropagate(features[rows], targets[rows])
                 self.optimizer.step()  # p = p - learning_rate * p.grad
                 loss_sum += loss.item() * len(rows)
@@ -77,7 +83,7 @@ class PyTorchNetwork:
     def evaluate(self, split: Split) -> tuple[float, float]:
         """Return loss and accuracy without changing the parameters."""
         self.model.eval()
-        features, targets, labels = _to_tensors(split)
+        features, targets, labels = self._to_tensors(split)
         logits = self.model(features)
         loss = self.loss_function(logits, targets)
         return loss.item(), _count_correct(logits, labels) / len(labels)
@@ -89,7 +95,8 @@ class PyTorchNetwork:
 
         Weight gradients are returned as (inputs, units), like the shared parameters.
         """
-        loss, logits = self._backpropagate(torch.from_numpy(features), torch.from_numpy(targets))
+        loss, logits = self._backpropagate(
+            torch.from_numpy(features).to(self.device), torch.from_numpy(targets).to(self.device))
         gradients = [
             gradient for layer in self.model.layers
             for gradient in (layer.weight.grad.T, layer.bias.grad)
@@ -100,12 +107,13 @@ class PyTorchNetwork:
     def predict_proba(self, features: np.ndarray) -> np.ndarray:
         """Return one probability per class, or for sigmoid only that of class 1."""
         self.model.eval()
-        return self.output_activation(self.model(torch.from_numpy(features))).numpy()
+        logits = self.model(torch.from_numpy(features).to(self.device))
+        return self.output_activation(logits).cpu().numpy()
 
     def get_parameters(self) -> list[tuple[np.ndarray, np.ndarray]]:
         """Return copies of the current (weights, biases) of every layer."""
         return [
-            (layer.weight.detach().numpy().T.copy(), layer.bias.detach().numpy().copy())
+            (layer.weight.detach().cpu().numpy().T.copy(), layer.bias.detach().cpu().numpy().copy())
             for layer in self.model.layers
         ]
 
@@ -119,10 +127,16 @@ class PyTorchNetwork:
 
     @classmethod
     def load(cls, path: Path) -> PyTorchNetwork:
-        saved = torch.load(path, weights_only=True)  # tensors and plain values, never code
+        # weights_only accepts tensors and plain values, never code.
+        saved = torch.load(path, weights_only=True, map_location="cpu")
         arrays = [tensor.numpy() for tensor in saved["state_dict"].values()]
         parameters = [(weights.T, biases) for weights, biases in zip(arrays[::2], arrays[1::2])]
         return cls(parameters, saved["output"], saved["learning_rate"])
+
+    def _to_tensors(self, split: Split) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Wrap the arrays without copying them on the CPU, or copy them to the GPU."""
+        return tuple(torch.from_numpy(array).to(self.device)
+                     for array in (split.features, split.targets, split.labels))
 
     def _backpropagate(
         self, features: torch.Tensor, targets: torch.Tensor
@@ -133,11 +147,6 @@ class PyTorchNetwork:
         loss = self.loss_function(logits, targets)
         loss.backward()
         return loss, logits
-
-
-def _to_tensors(split: Split) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Wrap the arrays without copying them."""
-    return tuple(torch.from_numpy(array) for array in (split.features, split.targets, split.labels))
 
 
 def _count_correct(logits: torch.Tensor, labels: torch.Tensor) -> int:

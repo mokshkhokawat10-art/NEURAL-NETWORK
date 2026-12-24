@@ -1,8 +1,9 @@
 # The PyTorch network
 
 `src/pytorch/` builds the same network with a custom PyTorch module and a training loop
-written by hand. It runs on the CPU, like the other implementations. **The test set has
-not been used.**
+written by hand. It runs on the CPU, like the other implementations. Only the separate
+[GPU benchmark](comparison.md#pytorch-cpu-against-gpu) passes `device="cuda"`. Test scores
+and speed are in [comparison.md](comparison.md).
 
 ```powershell
 python main.py train --dataset iris --implementation pytorch

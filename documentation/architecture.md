@@ -41,7 +41,7 @@ deployment.
 ## 3. Directory structure
 
 ```
-├── main.py               commands: train, compare, report
+├── main.py               commands: train, evaluate, benchmark, compare
 ├── config/               iris.toml, breast_cancer.toml, mnist.toml
 ├── data/                 MNIST cache (not committed)
 ├── src/
@@ -55,10 +55,13 @@ deployment.
 │   ├── evaluation/       metrics.py, profiling.py
 │   └── visualization/    architecture.py, curves.py, comparison.py
 ├── experiments/          run_single.py, select_settings.py, check_agreement.py,
-│                         compare.py
+│                         evaluate.py, benchmark.py, data_loading.py, compare.py
 ├── tests/
 ├── notebooks/            foundations, then one per implementation
-├── results/<dataset>/<implementation>/
+├── results/
+│   ├── <dataset>/<implementation>/   training, test and benchmark records
+│   ├── agreement/, comparison/       CPU comparison
+│   └── gpu/                          PyTorch GPU benchmark, kept separate
 ├── documentation/
 ├── requirements.txt
 └── README.md
@@ -77,9 +80,9 @@ empty placeholders.
 | `neural_network` | NumPy only. Each layer owns its forward and backward pass; `backpropagation.py` runs the reverse pass and checks gradients numerically |
 | `tensorflow_keras` | The low-level TensorFlow and the Keras implementations. Keras is shown with both the Sequential and Functional APIs |
 | `pytorch` | A custom `nn.Module` with explicit training and validation loops |
-| `evaluation` | Accuracy, confusion matrix, timing, memory, parameter count |
+| `evaluation` | Accuracy, precision, recall, F1, confusion matrix, timing, memory, machine description |
 | `visualization` | Every figure, written to `results/` |
-| `experiments` | One isolated run, the choice of settings on validation data, agreement with the NumPy network, or the full comparison |
+| `experiments` | One isolated training, test evaluation or benchmark; the choice of settings on validation data; agreement with the NumPy network; the full comparison |
 
 **Independence.** No implementation imports another. The runner in
 `experiments/` is the only place that knows about all four. It creates the data,
@@ -165,9 +168,11 @@ added.
    same number of threads. PyTorch GPU results go in a separate table.
 2. **A fresh process per run**, so memory readings are clean and libraries cannot
    affect each other.
-3. **Training time** covers the training loop including validation. Imports, data
-   loading and graph compilation are reported separately.
-4. **Memory** is the peak for the process, next to its level after imports.
+3. **Training time** covers `fit()` including validation. The start-up part, mainly
+   building the graph, is also reported separately. Imports and data loading are not
+   included.
+4. **Memory** is the peak of the process during training, next to its level after
+   imports and before training.
 5. **Prediction time** is the median of repeated passes over the test set.
 6. **Repeated seeds:** 5 for Iris and Breast Cancer, 3 for MNIST, reported as mean
    and standard deviation. The Iris test set has 30 flowers, so a single mistake
@@ -196,8 +201,7 @@ with the NumPy network, and all four implementations use the same values. See
 | 3. NumPy | Gradient checks pass, and it learns XOR and Iris |
 | 4. Low-level TensorFlow | Matches NumPy from the same starting weights; save and load work |
 | 5. Keras and PyTorch | The same checks as Phase 4 |
-| 6. Training and evaluation | Every dataset and implementation has recorded results |
-| 7. Comparison | Tables and figures are generated from those results |
-| 8. Documentation | README and full write-up; every number traces to a results file |
+| 6. Benchmark and comparison | Test scores, time and memory are recorded for every run. Tables and figures are generated from those records |
+| 7. Documentation | README and full write-up; every number traces to a results file |
 
 Each phase ends with one commit and adds its own page to `documentation/`.

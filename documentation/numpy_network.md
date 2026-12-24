@@ -2,8 +2,8 @@
 
 The mathematics is derived in [mathematics.md](mathematics.md). This page covers how
 the code is organized, how its settings were chosen and how it performs on training
-and validation data. **The test set has not been used.** It is reserved for the final
-evaluation of all four implementations in Phase 6.
+and validation data. Test scores and speed of all four implementations are in
+[comparison.md](comparison.md).
 
 ## How it is built
 
@@ -92,7 +92,7 @@ Final epoch, mean ± standard deviation over the seeds:
 | MNIST | 3 | 0.015 ± 0.001 | 0.083 ± 0.008 | 99.7% ± 0.0 | 97.8% ± 0.1 |
 
 Because the settings were chosen on this validation data, these validation results are
-slightly optimistic. The test set will give the unbiased figure.
+slightly optimistic. The [test scores](comparison.md#test-scores) are unbiased.
 
 ### Iris
 

@@ -165,3 +165,20 @@ def test_both_keras_apis_train_and_save_the_same_network(tmp_path, dataset):
         results.append((history, loaded.predict_proba(data.validation.features).tolist()))
 
     assert results[0] == results[1]
+
+
+def test_pytorch_trains_the_same_network_on_the_gpu(tmp_path):
+    import torch
+
+    if not torch.cuda.is_available():
+        pytest.skip("no GPU that PyTorch can use")
+    data, batches, on_cpu = build("pytorch", "iris")
+    on_gpu = build("pytorch", "iris", device="cuda")[2]
+    cpu_history, gpu_history = (n.fit(data.train, data.validation, batches[:5]) for n in (on_cpu, on_gpu))
+    on_gpu.save(tmp_path / "model.pt")
+    loaded = load_network_class("pytorch").load(tmp_path / "model.pt")
+
+    assert all(parameter.is_cuda for parameter in on_gpu.model.parameters())
+    assert gpu_history.validation_loss == pytest.approx(cpu_history.validation_loss, rel=1e-4)
+    assert on_gpu.predict_proba(data.validation.features) == pytest.approx(
+        loaded.predict_proba(data.validation.features), abs=1e-5)

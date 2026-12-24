@@ -17,6 +17,11 @@ from src.runtime import configure_process
 
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
 
+# Names used in titles and tables.
+DATASETS = {"iris": "Iris", "breast_cancer": "Breast Cancer", "mnist": "MNIST"}
+IMPLEMENTATION_NAMES = {
+    "numpy": "NumPy", "tensorflow": "TensorFlow", "keras": "Keras", "pytorch": "PyTorch"}
+
 # Module, class and model file of each implementation. Only the one in use is imported,
 # so that the frameworks cannot influence each other's speed or memory.
 IMPLEMENTATIONS = {
@@ -49,12 +54,20 @@ def prepare_run(config: ExperimentConfig, seed: int):
     return data, parameters, batches
 
 
+def output_type(data) -> str:
+    """Return the output that fits the targets: sigmoid for two classes, softmax for more."""
+    return "sigmoid" if data.train.targets.shape[1] == 1 else "softmax"
+
+
+def run_directory(results_dir: Path, dataset: str, implementation: str, seed: int) -> Path:
+    return Path(results_dir) / dataset / implementation / f"seed_{seed}"
+
+
 def train_model(config: ExperimentConfig, implementation: str, seed: int):
     """Return a trained model and its History. Only training and validation data are used."""
     network_class = load_network_class(implementation)
     data, parameters, batches = prepare_run(config, seed)
-    output = "sigmoid" if data.train.targets.shape[1] == 1 else "softmax"
-    model = network_class(parameters, output, config.learning_rate)
+    model = network_class(parameters, output_type(data), config.learning_rate)
     return model, model.fit(data.train, data.validation, batches)
 
 
@@ -64,7 +77,7 @@ def run(config: ExperimentConfig, implementation: str, seed: int, results_dir: P
 
     model, history = train_model(config, implementation, seed)
 
-    directory = Path(results_dir) / config.dataset / implementation / f"seed_{seed}"
+    directory = run_directory(results_dir, config.dataset, implementation, seed)
     directory.mkdir(parents=True, exist_ok=True)
     epochs = pd.DataFrame(asdict(history))
     epochs.insert(0, "epoch", range(1, len(epochs) + 1))

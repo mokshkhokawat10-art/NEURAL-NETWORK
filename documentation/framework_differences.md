@@ -1,8 +1,8 @@
 # How the four implementations differ
 
 All four networks do the same calculation with the same data, starting weights, batch
-order and settings. What differs is how much of it you write yourself. Speed and memory
-are not covered here; they are measured in a later phase.
+order and settings. What differs is how much of it you write yourself. Test scores, speed
+and memory are compared in [comparison.md](comparison.md).
 
 Details: [NumPy](numpy_network.md), [TensorFlow](tensorflow_network.md),
 [Keras](keras_network.md), [PyTorch](pytorch_network.md)

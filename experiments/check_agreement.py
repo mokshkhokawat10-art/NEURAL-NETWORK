@@ -17,11 +17,12 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 
-from experiments.run_single import IMPLEMENTATIONS, RESULTS_DIR, load_network_class, prepare_run
+from experiments.run_single import (
+    DATASETS, IMPLEMENTATIONS, RESULTS_DIR, load_network_class, output_type, prepare_run,
+    run_directory)
 from src.config import load_config
 from src.runtime import configure_process
 
-DATASETS = ("iris", "breast_cancer", "mnist")
 CONTROL = "nudged_numpy"
 
 
@@ -61,16 +62,15 @@ def check_run(dataset: str, seed: int, compared: str, results_dir: Path) -> dict
 
     config = load_config(dataset)
     data, initial_parameters, batches = prepare_run(config, seed)
-    output = "sigmoid" if data.train.targets.shape[1] == 1 else "softmax"
     is_control = compared == CONTROL
     numpy_class = load_network_class("numpy")
     compared_class = numpy_class if is_control else load_network_class(compared)
 
     def build(network_class, parameters):
-        return network_class(parameters, output, config.learning_rate)
+        return network_class(parameters, output_type(data), config.learning_rate)
 
     def read(implementation):
-        directory = Path(results_dir) / dataset / implementation / f"seed_{seed}"
+        directory = run_directory(results_dir, dataset, implementation, seed)
         model = load_network_class(implementation).load(directory / IMPLEMENTATIONS[implementation][2])
         return model, pd.read_csv(directory / "history.csv").drop(columns="epoch")
 
@@ -108,7 +108,7 @@ def main() -> None:
     compared = parser.parse_args().compared
 
     jobs = [(name, seed) for name in DATASETS for seed in load_config(name).seeds]
-    threads = load_config(DATASETS[0]).threads
+    threads = load_config("iris").threads
     workers = max(1, (os.cpu_count() or 1) // threads - 1)
     with ProcessPoolExecutor(workers, initializer=configure_process, initargs=(threads,)) as pool:
         rows = list(pool.map(

@@ -1,0 +1,17 @@
+{
+  "processor": "12th Gen Intel(R) Core(TM) i5-12500H",
+  "physical_cores": 12,
+  "logical_cores": 16,
+  "memory_gb": 15.7,
+  "system": "Windows 11",
+  "python": "3.13.7",
+  "libraries": {
+    "numpy": "2.5.5",
+    "tensorflow": "2.22.1",
+    "keras": "3.16.0",
+    "torch": "2.16.0+cu132"
+  },
+  "on_mains_power": true,
+  "processor_load_before_percent": 12.8,
+  "threads_per_run": 4
+}

@@ -1,0 +1,9 @@
+{
+  "dataset": "mnist",
+  "seed": 2,
+  "first_seconds": 0.5078465000005963,
+  "seconds": 0.5040373500005444,
+  "repeats": 2,
+  "samples": 70000,
+  "memory_mb": 222.88
+}
