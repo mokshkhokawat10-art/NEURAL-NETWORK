@@ -1,0 +1,14 @@
+# Environment and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Downloaded datasets (re-created by the loaders)
+data/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
