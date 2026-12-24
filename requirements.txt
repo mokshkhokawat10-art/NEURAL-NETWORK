@@ -1,0 +1,24 @@
+# Direct dependencies, pinned for reproducibility. Tested with Python 3.13.
+#
+# On Windows this installs the CPU build of PyTorch. To use an NVIDIA GPU, run
+# this first; the torch pin below then counts as already satisfied:
+#   pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cu132
+
+# Data and numerics
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+
+# Deep learning frameworks
+tensorflow==2.22.1
+keras==3.16.0
+torch==2.16.0
+
+# Visualization
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Memory measurement, tests, notebooks
+psutil==7.2.2
+pytest==9.2.0
+notebook==7.7.0

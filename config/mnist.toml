@@ -1,0 +1,15 @@
+# MNIST: 70,000 images of handwritten digits, 28x28 pixels, 10 classes.
+
+seeds = [0, 1, 2]
+threads = 4
+
+# Samples taken from the 60,000 official training images. There is no test_size
+# because MNIST comes with its own 10,000-image test set.
+validation_size = 10000
+
+hidden_layers = [128, 64]
+
+# Starting values, to be checked against validation data in Phase 3.
+epochs = 10
+batch_size = 128
+learning_rate = 0.1

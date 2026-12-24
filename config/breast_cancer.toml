@@ -1,0 +1,15 @@
+# Breast Cancer Wisconsin (Diagnostic): 569 samples, 30 features, 2 classes.
+
+seeds = [0, 1, 2, 3, 4]
+threads = 4
+
+# Fractions of the whole dataset; the rest is training data.
+validation_size = 0.2
+test_size = 0.2
+
+hidden_layers = [16]
+
+# Starting values, to be checked against validation data in Phase 3.
+epochs = 100
+batch_size = 32
+learning_rate = 0.05
