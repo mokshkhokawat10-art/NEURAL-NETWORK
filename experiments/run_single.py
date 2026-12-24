@@ -22,6 +22,8 @@ RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
 IMPLEMENTATIONS = {
     "numpy": ("src.neural_network.model", "NeuralNetwork", "model.npz"),
     "tensorflow": ("src.tensorflow_keras.tensorflow_model", "TensorFlowNetwork", "model.ckpt"),
+    "keras": ("src.tensorflow_keras.keras_model", "KerasNetwork", "model.keras"),
+    "pytorch": ("src.pytorch.training", "PyTorchNetwork", "model.pt"),
 }
 
 

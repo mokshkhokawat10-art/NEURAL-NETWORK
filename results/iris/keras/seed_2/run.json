@@ -1,0 +1,37 @@
+{
+  "dataset": "iris",
+  "implementation": "keras",
+  "seed": 2,
+  "settings": {
+    "dataset": "iris",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "threads": 4,
+    "validation_size": 0.2,
+    "scaling": "standardize",
+    "hidden_layers": [
+      16
+    ],
+    "epochs": 150,
+    "batch_size": 32,
+    "learning_rate": 0.3,
+    "test_size": 0.2
+  },
+  "layer_sizes": [
+    4,
+    16,
+    3
+  ],
+  "parameter_count": 131,
+  "final": {
+    "train_loss": 0.04402267560362816,
+    "train_accuracy": 0.9666666388511658,
+    "validation_loss": 0.06786148250102997,
+    "validation_accuracy": 1.0
+  }
+}

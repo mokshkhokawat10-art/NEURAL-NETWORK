@@ -1,0 +1,37 @@
+{
+  "dataset": "breast_cancer",
+  "implementation": "keras",
+  "seed": 0,
+  "settings": {
+    "dataset": "breast_cancer",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "threads": 4,
+    "validation_size": 0.2,
+    "scaling": "standardize",
+    "hidden_layers": [
+      16
+    ],
+    "epochs": 28,
+    "batch_size": 64,
+    "learning_rate": 0.3,
+    "test_size": 0.2
+  },
+  "layer_sizes": [
+    30,
+    16,
+    1
+  ],
+  "parameter_count": 513,
+  "final": {
+    "train_loss": 0.03776177018880844,
+    "train_accuracy": 0.9912023544311523,
+    "validation_loss": 0.0854724869132042,
+    "validation_accuracy": 0.9561403393745422
+  }
+}

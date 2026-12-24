@@ -16,7 +16,8 @@ from src.visualization.curves import plot_learning_curves
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATASETS = {"iris": "Iris", "breast_cancer": "Breast Cancer", "mnist": "MNIST"}
-IMPLEMENTATION_NAMES = {"numpy": "NumPy", "tensorflow": "TensorFlow"}
+IMPLEMENTATION_NAMES = {
+    "numpy": "NumPy", "tensorflow": "TensorFlow", "keras": "Keras", "pytorch": "PyTorch"}
 
 
 def train(dataset: str, implementation: str, results_dir: Path) -> None:

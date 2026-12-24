@@ -47,7 +47,7 @@ def test_tuning_works_without_the_test_set(without_test_data):
 
 @pytest.mark.parametrize("implementation", IMPLEMENTATIONS)
 def test_run_records_every_epoch_and_the_settings_used(tmp_path, implementation):
-    config = load_config("iris")
+    config = replace(load_config("iris"), epochs=5)
     directory = run(config, implementation, seed=1, results_dir=tmp_path)
     history = pd.read_csv(directory / "history.csv")
     record = json.loads((directory / "run.json").read_text(encoding="utf-8"))
@@ -145,7 +145,7 @@ def test_nudge_changes_weights_by_rounding_error_only():
     assert (biases == 0).all()
 
 
-@pytest.mark.parametrize("compared", ["tensorflow", "nudged_numpy"])
+@pytest.mark.parametrize("compared", ["tensorflow", "keras", "pytorch", "nudged_numpy"])
 def test_agreement_check_uses_the_recorded_runs(tmp_path, compared):
     config = load_config("breast_cancer")
     run(config, "numpy", seed=0, results_dir=tmp_path)
@@ -175,6 +175,57 @@ def test_train_command_runs_every_seed_and_draws_the_curves(tmp_path):
 def test_numpy_network_loads_no_other_machine_learning_library():
     code = ("import sys, src.neural_network.model; "
             "print([m for m in ('sklearn', 'tensorflow', 'keras', 'torch') if m in sys.modules])")
+    completed = subprocess.run(
+        [sys.executable, "-c", code], cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=60)
+
+    assert completed.stdout.strip() == "[]", completed.stderr
+
+
+@pytest.mark.parametrize(
+    ("implementation", "unavailable"),
+    # Keras runs on TensorFlow, and TensorFlow itself imports Keras.
+    [("numpy", ["tensorflow", "keras", "torch"]), ("tensorflow", ["torch"]),
+     ("keras", ["torch", "src.tensorflow_keras.tensorflow_model"]),
+     ("pytorch", ["tensorflow", "keras"])],
+)
+def test_each_implementation_runs_without_the_other_frameworks(tmp_path, implementation, unavailable):
+    code = f'''
+import sys
+from dataclasses import replace
+from pathlib import Path
+from src.runtime import configure_process
+configure_process(threads=2)
+
+class WithoutFrameworks:
+    """An import finder that reports the given modules as not installed."""
+    def __init__(self, finder):
+        self.finder = finder
+    def find_spec(self, name, path=None, target=None):
+        return None if name in {unavailable} else self.finder.find_spec(name, path, target)
+    def __getattr__(self, name):
+        return getattr(self.finder, name)
+
+sys.meta_path[:] = [WithoutFrameworks(finder) for finder in sys.meta_path]
+from experiments.run_single import run
+from src.config import load_config
+run(replace(load_config("iris"), epochs=2), {implementation!r}, seed=0, results_dir=Path(sys.argv[1]))
+'''
+    completed = subprocess.run([sys.executable, "-c", code, str(tmp_path)], cwd=PROJECT_ROOT,
+                               capture_output=True, text=True, timeout=110)
+
+    assert completed.returncode == 0, completed.stderr
+    assert (tmp_path / "iris" / implementation / "seed_0" / "run.json").is_file()
+
+
+@pytest.mark.parametrize("implementation", IMPLEMENTATIONS)
+def test_no_implementation_imports_another(implementation):
+    code = f"""
+import sys
+from experiments.run_single import IMPLEMENTATIONS, load_network_class
+load_network_class({implementation!r})
+others = {{module for name, (module, *_) in IMPLEMENTATIONS.items() if name != {implementation!r}}}
+print(sorted(others & set(sys.modules)))
+"""
     completed = subprocess.run(
         [sys.executable, "-c", code], cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=60)
 

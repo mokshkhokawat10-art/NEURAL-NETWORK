@@ -1,0 +1,37 @@
+{
+  "dataset": "breast_cancer",
+  "implementation": "pytorch",
+  "seed": 4,
+  "settings": {
+    "dataset": "breast_cancer",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "threads": 4,
+    "validation_size": 0.2,
+    "scaling": "standardize",
+    "hidden_layers": [
+      16
+    ],
+    "epochs": 28,
+    "batch_size": 64,
+    "learning_rate": 0.3,
+    "test_size": 0.2
+  },
+  "layer_sizes": [
+    30,
+    16,
+    1
+  ],
+  "parameter_count": 513,
+  "final": {
+    "train_loss": 0.04145341545966102,
+    "train_accuracy": 0.9912023460410557,
+    "validation_loss": 0.0670517310500145,
+    "validation_accuracy": 0.9912280701754386
+  }
+}
