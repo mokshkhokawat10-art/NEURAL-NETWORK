@@ -9,6 +9,7 @@ VALID_SETTINGS = {
     "threads": "2",
     "validation_size": "0.2",
     "test_size": "0.2",
+    "scaling": '"standardize"',
     "hidden_layers": "[16]",
     "epochs": "10",
     "batch_size": "8",
@@ -24,15 +25,15 @@ def write_config(directory, **changes):
 
 
 @pytest.mark.parametrize(
-    ("dataset", "hidden_layers", "seed_count", "validation_size", "test_size"),
+    ("dataset", "hidden_layers", "seed_count", "validation_size", "test_size", "scaling"),
     [
-        ("iris", (16,), 5, 0.2, 0.2),
-        ("breast_cancer", (16,), 5, 0.2, 0.2),
-        ("mnist", (128, 64), 3, 10_000, None),
+        ("iris", (16,), 5, 0.2, 0.2, "standardize"),
+        ("breast_cancer", (16,), 5, 0.2, 0.2, "standardize"),
+        ("mnist", (128, 64), 3, 10_000, None, "divide_by_255"),
     ],
 )
 def test_project_settings_match_the_approved_design(
-    dataset, hidden_layers, seed_count, validation_size, test_size
+    dataset, hidden_layers, seed_count, validation_size, test_size, scaling
 ):
     config = load_config(dataset)
 
@@ -41,6 +42,7 @@ def test_project_settings_match_the_approved_design(
     assert len(config.seeds) == seed_count
     assert config.validation_size == validation_size
     assert config.test_size == test_size
+    assert config.scaling == scaling
 
 
 def test_all_datasets_use_the_same_thread_count():
@@ -97,6 +99,8 @@ def test_invalid_toml_names_the_file(tmp_path):
         ("validation_size", "0"),
         ("validation_size", "1.0"),
         ("test_size", "-0.2"),
+        ("scaling", '"minmax"'),
+        ("scaling", "[1]"),
     ],
 )
 def test_invalid_value_is_named(tmp_path, setting, value):

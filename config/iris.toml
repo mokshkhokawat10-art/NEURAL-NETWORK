@@ -7,6 +7,9 @@ threads = 4
 validation_size = 0.2
 test_size = 0.2
 
+# Each feature to mean 0 and standard deviation 1, measured on training data.
+scaling = "standardize"
+
 hidden_layers = [16]
 
 # Starting values, to be checked against validation data in Phase 3.

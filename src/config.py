@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
+SCALING_METHODS = ("standardize", "divide_by_255")
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class ExperimentConfig:
     seeds: tuple[int, ...]
     threads: int
     validation_size: float | int
+    scaling: str
     hidden_layers: tuple[int, ...]
     epochs: int
     batch_size: int
@@ -43,6 +45,9 @@ class ExperimentConfig:
                  "a fraction between 0 and 1 or a number of samples")
         _require(self.test_size is None or _is_split_size(self.test_size), "test_size",
                  "a fraction between 0 and 1 or a number of samples")
+
+        _require(self.scaling in SCALING_METHODS, "scaling",
+                 f"one of: {', '.join(SCALING_METHODS)}")
 
         fractions = [s for s in (self.validation_size, self.test_size) if isinstance(s, float)]
         if sum(fractions) >= 1:

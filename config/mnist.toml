@@ -7,6 +7,9 @@ threads = 4
 # because MNIST comes with its own 10,000-image test set.
 validation_size = 10000
 
+# Pixels from 0-255 to 0-1.
+scaling = "divide_by_255"
+
 hidden_layers = [128, 64]
 
 # Starting values, to be checked against validation data in Phase 3.

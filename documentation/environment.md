@@ -24,6 +24,9 @@ python -m src.runtime    # versions, and the devices each framework really finds
 python -m pytest         # the full test suite
 ```
 
+The first test run downloads MNIST (11.5 MB) into `data/`. See
+[datasets.md](datasets.md).
+
 ## Dependencies
 
 `requirements.txt` pins the direct dependencies:
@@ -74,6 +77,7 @@ Each dataset has one file in `config/`, read by `src/config.py`:
 | `threads` | 4 | 4 | 4 |
 | `validation_size` | 0.2 | 0.2 | 10,000 samples |
 | `test_size` | 0.2 | 0.2 | not set: official test set |
+| `scaling` | standardize | standardize | divide by 255 |
 | `hidden_layers` | 16 | 16 | 128, 64 |
 | `epochs` | 100 | 100 | 10 |
 | `batch_size` | 16 | 32 | 128 |
