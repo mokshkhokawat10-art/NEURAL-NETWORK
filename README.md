@@ -1,5 +1,7 @@
 # One neural network, implemented four times
 
+[![Tests](https://github.com/mokshkhokawat10-art/NEURAL-NETWORK/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/mokshkhokawat10-art/NEURAL-NETWORK/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3DA639)](LICENSE)
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![NumPy 2.5.5](https://img.shields.io/badge/NumPy-2.5.5-013243?logo=numpy&logoColor=white)
 ![TensorFlow 2.22.1](https://img.shields.io/badge/TensorFlow-2.22.1-FF6F00?logo=tensorflow&logoColor=white)
