@@ -66,7 +66,10 @@ deployment.
 │   ├── agreement/, comparison/       CPU comparison
 │   └── gpu/                          PyTorch GPU benchmark, kept separate
 ├── documentation/
+├── .github/workflows/    tests on GitHub Actions, without a GPU
+├── pytest.ini
 ├── requirements.txt
+├── LICENSE               MIT, for the source code only
 └── README.md
 ```
 

@@ -46,6 +46,33 @@ copy. The address and SHA-256 checksum are the ones in the Keras source code.
 - The project does not use Keras's own loader, because that would load TensorFlow
   into the NumPy and PyTorch runs and distort their memory readings.
 
+## Credits and licenses
+
+The datasets belong to their authors and keep their own licenses. The
+[MIT License](../LICENSE) of this project's source code does not cover them.
+
+| Dataset | Credit | License |
+|---|---|---|
+| Iris | Fisher, R. (1936). *Iris* [Dataset]. UCI Machine Learning Repository. [doi.org/10.24432/C56C76](https://doi.org/10.24432/C56C76) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Breast Cancer | Wolberg, W., Mangasarian, O., Street, N., & Street, W. (1993). *Breast Cancer Wisconsin (Diagnostic)* [Dataset]. UCI Machine Learning Repository. [doi.org/10.24432/C5DW2B](https://doi.org/10.24432/C5DW2B) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| MNIST | Yann LeCun and Corinna Cortes, derived from the original NIST datasets | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+The first two licenses are those stated by UCI. The scikit-learn copy of Iris corrects two
+data points that are wrong in the UCI version. The MNIST license is the one stated by
+[Keras](https://github.com/keras-team/keras/blob/master/keras/src/datasets/mnist.py), whose
+file this project downloads.
+
+**What is in this repository.** No dataset files: scikit-learn includes the first two, and
+MNIST is downloaded into `data/`, which Git ignores. The only dataset content is 20 MNIST
+digits in `results/mnist/numpy/predictions.png`. They are enlarged, shown dark on white and
+captioned, and they stay under CC BY-SA 3.0.
+
+**If you share the data or that figure:**
+
+- Both licenses require credit, a link to the license and a note of any changes.
+- CC BY-SA 3.0 also requires adapted versions to be shared under the same or a compatible
+  license.
+
 ## Steps, in order
 
 ### 1. Split

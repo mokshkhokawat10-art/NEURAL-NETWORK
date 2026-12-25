@@ -27,6 +27,10 @@ python -m pytest         # the full test suite
 The first test run downloads MNIST (11.5 MB) into `data/`. See
 [datasets.md](datasets.md).
 
+Two tests need an NVIDIA GPU and are skipped without one. `python -m pytest -m "not gpu"`
+leaves them out completely. GitHub Actions runs the tests this way, on Windows with
+Python 3.13. See `.github/workflows/tests.yml`.
+
 ## Dependencies
 
 `requirements.txt` pins the direct dependencies:

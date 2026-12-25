@@ -123,6 +123,7 @@ def test_gpu_is_hidden_by_default(probes, framework):
     assert probes[framework]["devices"] == ["CPU"]
 
 
+@pytest.mark.gpu
 def test_gpu_is_reported_when_allowed(probes):
     result = probes["torch with GPU"]
     if shutil.which("nvidia-smi") is None or "+cu" not in result["version"]:

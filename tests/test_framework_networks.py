@@ -167,6 +167,7 @@ def test_both_keras_apis_train_and_save_the_same_network(tmp_path, dataset):
     assert results[0] == results[1]
 
 
+@pytest.mark.gpu
 def test_pytorch_trains_the_same_network_on_the_gpu(tmp_path):
     import torch
 

@@ -88,6 +88,9 @@ The NumPy network learning MNIST. The curves of the other three
 
 ![Test images with the predictions of the NumPy network](results/mnist/numpy/predictions.png)
 
+Digits from MNIST by Yann LeCun and Corinna Cortes,
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), enlarged and captioned.
+
 [comparison.md](documentation/comparison.md) has the full analysis: method, machine,
 precision, recall, F1, loss, confusion matrices, loading times and sources of error.
 
@@ -103,7 +106,8 @@ precision, recall, F1, loss, confusion matrices, loading times and sources of er
 | Breast Cancer Wisconsin | Malignant or benign from 30 measurements | 341 / 114 / 114 |
 | MNIST | 10 digits from 28×28 pixels | 50,000 / 10,000 / 10,000 |
 
-[datasets.md](documentation/datasets.md) covers sources, splits and scaling.
+[datasets.md](documentation/datasets.md) covers sources, splits and scaling. The datasets have
+[their own licenses](documentation/datasets.md#credits-and-licenses).
 
 ## The mathematics
 
@@ -236,6 +240,7 @@ fails for every statement that your own measurements do not support.
 | `notebooks/` | A [guided tour](notebooks/README.md) in five parts |
 | `results/` | Every recorded run, and the figures made from them |
 | `tests/` | Gradients, agreement between the networks, data, measurements, documentation |
+| `.github/workflows/` | Runs the tests on GitHub, without those that need a GPU |
 
 The reasons behind this design are in [architecture.md](documentation/architecture.md).
 
@@ -266,6 +271,12 @@ TensorFlow, Keras, PyTorch, Matplotlib and seaborn, psutil for memory, pytest an
 | Derivations and a worked example | [mathematics.md](documentation/mathematics.md) |
 | The networks | [NumPy](documentation/numpy_network.md), [TensorFlow](documentation/tensorflow_network.md), [Keras](documentation/keras_network.md), [PyTorch](documentation/pytorch_network.md) |
 | How the frameworks differ | [framework_differences.md](documentation/framework_differences.md) |
-| Data, splits and scaling | [datasets.md](documentation/datasets.md) |
+| Data, licenses, splits and scaling | [datasets.md](documentation/datasets.md) |
 | Installation, dependencies and settings | [environment.md](documentation/environment.md) |
 | Design and rules of the comparison | [architecture.md](documentation/architecture.md) |
+
+## License
+
+The source code of this project is under the [MIT License](LICENSE). It does not cover the
+datasets or the MNIST digits in `results/mnist/numpy/predictions.png`, which keep
+[their own licenses](documentation/datasets.md#credits-and-licenses).
